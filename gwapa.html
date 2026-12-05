@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gwapa — Crew Guessing Game</title>
+  <meta name="description" content="Vibrant single-name guessing game to spot the prettiest lady in the company crew." />
+  <meta property="og:title" content="Gwapa — Crew Guessing Game" />
+  <meta property="og:description" content="Vibrant single-name guessing game to spot the prettiest lady in the company crew." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --rose: #e11d48;
+      --pink: #ec4899;
+      --gold: #f59e0b;
+      --sky: #0284c7;
+      --emerald: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: #38bdf8;
+      background-image:
+        linear-gradient(180deg, rgba(14, 116, 144, 0.28) 0%, rgba(251, 191, 36, 0.22) 100%),
+        url("/src/assets/images/airline_sunshine_backdrop_1796430799879.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 920px;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+      padding: 28px 24px 30px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rose);
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 800;
+      line-height: 1.08;
+      background: linear-gradient(90deg, #e11d48 0%, #f59e0b 52%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .welcome-msg {
+      margin: 0 0 18px;
+      text-align: center;
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      font-size: clamp(20px, 2.8vw, 26px);
+      font-weight: 700;
+      color: #9f1239;
+      min-height: 28px;
+    }
+
+    .girls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 16px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .girl-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+      color: #831843;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 2px 6px rgba(236, 72, 153, 0.08);
+    }
+
+    .girl-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #ec4899;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.18);
+    }
+
+    .girl-btn:active:not(:disabled) {
+      cursor: grabbing;
+    }
+
+    .girl-btn.tried {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      text-decoration: line-through;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.72;
+    }
+
+    .confirmation {
+      border: 2.5px dashed #f43f5e;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .confirmation.drag-over {
+      border-color: var(--sky);
+      background: #e0f2fe;
+    }
+
+    .drop-prompt {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #be123c;
+    }
+
+    .single-slot {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .single-slot .girl-btn {
+      cursor: default;
+      border-color: #e11d48;
+      background: linear-gradient(135deg, #ffe4e6 0%, #fef3c7 100%);
+      color: #881337;
+      transform: none;
+    }
+
+    .slot-placeholder {
+      font-size: 14px;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #fecdd3;
+    }
+
+    .status-text {
+      margin: 6px 0;
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 24px;
+    }
+
+    .clue-text {
+      margin: 6px auto 0;
+      max-width: 520px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sky);
+      min-height: 22px;
+    }
+
+    .proof-box {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .proof-label {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .proof-img {
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 280px;
+      border-radius: 14px;
+      border: 3px solid #10b981;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn-reset {
+      height: 40px;
+      padding: 0 22px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: #f8fafc;
+    }
+
+    @media (max-width: 600px) {
+      .board {
+        padding: 20px 14px;
+      }
+
+      .girls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="header">
+      <p class="eyebrow">Ceb Ground Crew Guessing Game</p>
+      <h1>Sino ang Pinakagwapa?</h1>
+      <p class="subtitle">
+        Pick or drag <strong>one name only</strong> into the spotlight to guess the prettiest lady in the company.
+      </p>
+    </header>
+
+    <p class="welcome-msg" id="welcomeMsg">Pssstt, para sa imo sino pinakagwapa nga crew ni Ceb?</p>
+
+    <section class="girls-grid" id="girls" aria-label="Crew ladies list">
+      <button id="girl100" class="girl-btn" type="button" draggable="true">Lorena C.</button>
+      <button id="girl101" class="girl-btn" type="button" draggable="true">Samnoel D.</button>
+      <button id="girl102" class="girl-btn" type="button" draggable="true">Diana D.</button>
+      <button id="girl103" class="girl-btn" type="button" draggable="true">Princess B.</button>
+      <button id="girl104" class="girl-btn" type="button" draggable="true">Elren P.</button>
+      <button id="girl105" class="girl-btn" type="button" draggable="true">Iveth E.</button>
+      <button id="girl106" class="girl-btn" type="button" draggable="true">Kim S.</button>
+      <button id="girl107" class="girl-btn" type="button" draggable="true">Shane I.</button>
+      <button id="girl108" class="girl-btn" type="button" draggable="true">Ayessa L.</button>
+      <button id="girl109" class="girl-btn" type="button" draggable="true">Louise C.</button>
+      <button id="girl110" class="girl-btn" type="button" draggable="true">Reca L.</button>
+      <button id="girl111" class="girl-btn" type="button" draggable="true">Aleah B.</button>
+      <button id="girl112" class="girl-btn" type="button" draggable="true">Shiela C.</button>
+      <button id="girl113" class="girl-btn" type="button" draggable="true">Mary S.</button>
+      <button id="girl114" class="girl-btn" type="button" draggable="true">Jenny F.</button>
+      <button id="girl115" class="girl-btn" type="button" draggable="true">Heike O.</button>
+    </section>
+
+    <section class="confirmation" id="dropZone">
+      <p class="drop-prompt">Butang di isa ka ngalan (Drag or Click)</p>
+      <div class="single-slot" id="singleSlot">
+        <span class="slot-placeholder" id="slotPlaceholder">Only one name fits here per guess</span>
+      </div>
+      <p class="status-text" id="status"></p>
+      <p class="clue-text" id="clue"></p>
+
+      <div class="proof-box" id="proofBox">
+        <p class="proof-label" id="proofText">Ari Proof Oh 👇</p>
+        <img
+          id="proofImg"
+          class="proof-img"
+          src="gwapa.jpg"
+          onerror="this.onerror=null;this.src='/src/assets/images/gwapa_winner_portrait_1796430801193.jpg';"
+          alt="Samnoel D. crowned prettiest crew member"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="reset" type="button" class="btn-reset">Reset</button>
+    </div>
+    <audio id="cheerSound" src="noway.mp3" preload="auto"></audio>
+  </main>
+
+  <script>
+    const WINNER_ID = "girl101";
+    const MAX_GUESSES = 10;
+    const CLUES = [
+      "Clue 1: Fierce ni iya chura.",
+      "Clue 2: Pwede sa Gate pwede sa counter",
+      "Clue 3: L.U. Agent",
+      "Final Clue: Name niya starts with letter S."
+    ];
+
+    const girlsDiv = document.getElementById("girls");
+    const dropZone = document.getElementById("dropZone");
+    const singleSlot = document.getElementById("singleSlot");
+    const slotPlaceholder = document.getElementById("slotPlaceholder");
+    const statusEl = document.getElementById("status");
+    const clueEl = document.getElementById("clue");
+    const proofBox = document.getElementById("proofBox");
+    const cheerSound = document.getElementById("cheerSound");
+    const resetBtn = document.getElementById("reset");
+    const girlButtons = Array.from(document.querySelectorAll(".girl-btn"));
+
+    let gameOver = false;
+    let guesses = 0;
+    let currentSlotBtn = null;
+
+    function playFanfare() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.25);
+        });
+      } catch (_) {}
+    }
+
+    function returnPreviousGuessToRoster() {
+      if (!currentSlotBtn) return;
+      currentSlotBtn.classList.add("tried");
+      currentSlotBtn.disabled = true;
+      currentSlotBtn.setAttribute("draggable", "false");
+      girlsDiv.appendChild(currentSlotBtn);
+      currentSlotBtn = null;
+    }
+
+    function placeSingleGuess(btn) {
+      if (gameOver || btn.disabled || btn === currentSlotBtn) return;
+
+      if (guesses >= MAX_GUESSES) {
+        statusEl.textContent = "No more guesses left!";
+        statusEl.style.color = "#e11d48";
+        gameOver = true;
+        return;
+      }
+
+      // Only one name allowed in the guess spotlight at a time
+      returnPreviousGuessToRoster();
+      slotPlaceholder.style.display = "none";
+      singleSlot.appendChild(btn);
+      currentSlotBtn = btn;
+
+      guesses++;
+
+      if (btn.id === WINNER_ID) {
+        gameOver = true;
+        statusEl.textContent = "Sakto! Congratulations, isa ka nga certified tsismoso/tsismosa! ✅";
+        statusEl.style.color = "#059669";
+        proofBox.style.display = "block";
+
+        cheerSound.currentTime = 0;
+        const playPromise = cheerSound.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            playFanfare();
+          });
+        }
+        return;
+      }
+
+      statusEl.textContent = "Sala Liwata! (" + guesses + "/" + MAX_GUESSES + ")";
+      statusEl.style.color = "#e11d48";
+
+      if (guesses % 2 === 0 && guesses / 2 <= CLUES.length) {
+        clueEl.textContent = CLUES[(guesses / 2) - 1];
+      }
+
+      if (guesses >= MAX_GUESSES) {
+        gameOver = true;
+        statusEl.textContent = "Ubos na ang " + MAX_GUESSES + " ka hula! Click Reset para mag-try liwat.";
+      }
+    }
+
+    girlButtons.forEach((btn) => {
+      btn.addEventListener("dragstart", (e) => {
+        if (gameOver || btn.disabled) {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.setData("text/plain", btn.id);
+      });
+
+      btn.addEventListener("click", () => {
+        placeSingleGuess(btn);
+      });
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (!gameOver) {
+        dropZone.classList.add("drag-over");
+      }
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("drag-over");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const id = e.dataTransfer.getData("text/plain");
+      const btn = document.getElementById(id);
+      if (btn) placeSingleGuess(btn);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      cheerSound.pause();
+      cheerSound.currentTime = 0;
+
+      girlButtons.forEach((btn) => {
+        btn.classList.remove("tried");
+        btn.disabled = false;
+        btn.setAttribute("draggable", "true");
+        girlsDiv.appendChild(btn);
+      });
+
+      currentSlotBtn = null;
+      guesses = 0;
+      gameOver = false;
+      slotPlaceholder.style.display = "inline-block";
+      statusEl.textContent = "";
+      clueEl.textContent = "";
+      proofBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
